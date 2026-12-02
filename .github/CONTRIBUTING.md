@@ -66,6 +66,18 @@ Add checks for any new pure logic in a `sources/dockz/test-runner-<area>.swift`
 file and call it from `test-runner.swift`. CI (`build-and-test`) runs the same
 command and must pass before merge.
 
+For the real VM/Docker core path on an Apple Silicon Mac with macOS 15+, run the
+isolated smoke test:
+
+```bash
+make smoke-test            # rebuild, then boot a disposable Docker VM
+make smoke-test-existing   # reuse the current app build
+```
+
+It does not touch your `~/.dockz` data or Docker context. See
+[`docs/vm-smoke-test.md`](/docs/vm-smoke-test.md) for prerequisites, timeouts,
+failure injection, and the self-hosted CI workflow.
+
 For changes touching the VM lifecycle, `host.log` and `console.log` in the data
 folder are your first diagnostic stops; a root debug shell in the guest is one
 `nc -U <data folder>/debug-shell.sock` away.

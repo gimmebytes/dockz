@@ -1,0 +1,49 @@
+name: VM Smoke Test
+
+# The real VM path needs a physical Apple Silicon Mac with a logged-in GUI
+# session. GitHub-hosted ARM64 macOS runners do not support nested
+# virtualization, so this workflow is deliberately manual and self-hosted only.
+on:
+  workflow_dispatch:
+    inputs:
+      fail_at:
+        description: "Optional step to fail deliberately (for cleanup verification)"
+        required: false
+        default: ""
+        type: string
+      keep_logs:
+        description: "Keep verbose step and app logs on success"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  vm-smoke:
+    name: VM smoke test
+    runs-on: [self-hosted, macOS, ARM64, macos-15, dockz-vm]
+    timeout-minutes: 60
+    concurrency:
+      group: dockz-vm-smoke
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run VM smoke test
+        shell: bash
+        env:
+          DOCKZ_SMOKE_FAIL_AT: ${{ inputs.fail_at }}
+        run: |
+          args=()
+          if [[ "${{ inputs.keep_logs }}" == "true" ]]; then
+            args+=(--keep-logs)
+          fi
+          scripts/vm-smoke-test.sh "${args[@]}"
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vm-smoke-artifacts-${{ github.run_id }}
+          path: build/smoke-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore

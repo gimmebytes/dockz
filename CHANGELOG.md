@@ -6,6 +6,22 @@ are taken from its section here.
 
 ## [Unreleased]
 
+### Added
+- `make smoke-test` builds a disposable Docker VM from the real signed app and
+  checks Docker version/info, container output and exit codes, bind mounts,
+  networks, volumes, and loopback port forwarding. It leaves the user's DockZ
+  data and Docker context untouched, writes redacted diagnostics below
+  `build/smoke-artifacts/`, and has a separate manual self-hosted workflow for
+  Apple Silicon Macs. A `Makefile` now exposes `build`, `test`, `smoke-test`,
+  `smoke-test-existing`, and `smoke-test-failure` targets.
+
+### Fixed
+- Published container ports became unreachable after the attached-output fix:
+  the long `socat -t` timeout also applied to the one-shot guest IP-report
+  agent, so the host kept waiting for EOF instead of learning the guest IP.
+  The long timeout is now limited to the Docker and shell relays; the IP and
+  poweroff agents keep the short default.
+
 ## [0.2.5] - 2026-10-12
 
 ### Fixed

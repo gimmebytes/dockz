@@ -10,14 +10,26 @@ extension TestRunner {
         }
         let rootfs = guest.appendingPathComponent("rootfs", isDirectory: true)
 
-        // Every socat relay keeps the other direction open after a
+        // Long-lived relays keep the other direction open after a
         // half-close (socat's default -t 0.5 dropped late `docker run` output).
+        // One-shot agents must keep the short default: the host reads the IP
+        // report until EOF, so a long timeout would hide the guest address.
         if let agent = try? String(contentsOf: rootfs.appendingPathComponent("etc/init.d/dockz-agent"), encoding: .utf8) {
-            let relays = agent.split(separator: "\n").filter { $0.contains("/usr/bin/socat") }
-            expect(!relays.isEmpty, "socat relays: found in dockz-agent")
-            for relay in relays {
-                expect(relay.contains("$RELAY_OPTS"), "socat relays: \(relay.trimmingCharacters(in: .whitespaces)) sets the timeout")
+            let lines = agent.components(separatedBy: .newlines)
+            let relays = lines.indices.compactMap { index -> String? in
+                guard lines[index].contains("/usr/bin/socat") else { return nil }
+                let continuation = index + 1 < lines.count ? lines[index + 1] : ""
+                return lines[index] + " " + continuation
             }
+            expect(!relays.isEmpty, "socat relays: found in dockz-agent")
+            let longLived = relays.filter { $0.contains("2375") || $0.contains("2378") }
+            let oneShot = relays.filter { $0.contains("2376") || $0.contains("2377") }
+            expectEqual(longLived.count, 2, "socat relays: Docker and shell relays found")
+            expectEqual(oneShot.count, 2, "socat relays: IP and poweroff agents found")
+            expect(longLived.allSatisfy { $0.contains("$RELAY_OPTS") },
+                   "socat relays: Docker and shell relays set the long timeout")
+            expect(oneShot.allSatisfy { !$0.contains("$RELAY_OPTS") },
+                   "socat relays: IP and poweroff agents keep the short timeout")
             expect(agent.contains("RELAY_OPTS=\"-t "), "socat relays: timeout defined")
         } else {
             expect(false, "socat relays: dockz-agent readable")
