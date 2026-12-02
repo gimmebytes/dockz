@@ -20,9 +20,11 @@ The harness will deliberately not become part of `DockzApp test`: the in-process
 | File | Purpose |
 |---|---|
 | `scripts/vm-smoke-test.sh` | Entry point, isolation, verification steps, timeouts, cleanup, and diagnostics |
+| `Makefile` | Convenience targets for build, unit tests, and smoke-test runs |
 | `docs/vm-smoke-test.md` | Prerequisites, invocation, timeouts, exit codes, log locations, and known limitations |
 | `.github/workflows/vm-smoke.yml` | Separate self-hosted workflow run manually or on a schedule |
 | `.github/CONTRIBUTING.md` | Short reference to the new test and its documentation |
+| `CHANGELOG.md` | Unreleased entry for the new developer-facing test harness |
 
 `Package.swift`, the existing CI, and production Swift code will not be changed.
 
@@ -59,7 +61,7 @@ If no CLI is available, `DockZ install-docker-cli` installs the managed CLI in t
 
 The following applies to all child processes:
 
-- `DOCKER_CONFIG=<work-root>/docker-config`,
+- `DOCKER_CONFIG=<data-root>/docker-config`,
 - `DOCKER_HOST`, `DOCKER_CONTEXT`, `DOCKER_TLS_VERIFY`, and `DOCKER_CERT_PATH` are removed,
 - Docker commands explicitly use `--context dockz`,
 - `docker context use` is never run against a user configuration.
@@ -119,6 +121,11 @@ scripts/vm-smoke-test.sh [--build | --app <DockZ.app>] [--keep-data] [--keep-log
 
 A standard run without debug options cleans up all temporary data.
 
+For convenience, `make smoke-test` rebuilds the app and then runs the harness.
+`make smoke-test-existing` reuses the current app build, building only if it is
+missing. `make smoke-test-failure` runs the `port-forward` failure-injection
+case for cleanup verification.
+
 ### 4.2 Environment Variables
 
 | Variable | Default | Description |
@@ -157,7 +164,7 @@ The default image will be checked for existence and `linux/arm64` during impleme
 ### Phase B: Isolated Environment
 
 1. Create the work root and data root with `mktemp`; explicitly create and verify the data root.
-2. Create a temporary `DOCKER_CONFIG` and remove inherited Docker targeting variables.
+2. Create `<data-root>/docker-config` as the temporary `DOCKER_CONFIG` and remove inherited Docker targeting variables.
 3. Create the bind directory under `$HOME`.
 4. Capture the user's initial state:
    - existence and file metadata of `~/.dockz`, without copying contents,
@@ -171,7 +178,7 @@ The default image will be checked for existence and `linux/arm64` during impleme
 2. Resolve the Docker CLI or install the managed CLI.
 3. Start the app directly with a sanitized environment:
    - `-dockz.storageRoot <data-root>`,
-   - `DOCKER_CONFIG=<work-root>/docker-config`,
+   - `DOCKER_CONFIG=<data-root>/docker-config`,
    - stdout/stderr in dedicated log files,
    - save the PID immediately.
 4. Verify early that `host.log`, the lock file, and other runtime data are created in the test root. An unexpected root fallback aborts the run immediately.
