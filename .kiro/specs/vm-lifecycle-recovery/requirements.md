@@ -1,38 +1,38 @@
 # Requirements: VM Lifecycle Recovery
 
-> **Status: Stub — Reihenfolge 2.** Dieser Stub hält Ziel und Scope fest. Vor einer Implementierung werden messbare Akzeptanzkriterien sowie `design.md` und `tasks.md` ergänzt.
+> **Status: Stub — order 2.** This stub captures the goal and scope. Measurable acceptance criteria plus `design.md` and `tasks.md` will be added before implementation.
 
-## Kontext
+## Context
 
-Der VM-Smoke-Test prüft den erfolgreichen Start und den Kernpfad. Für den täglichen Betrieb müssen zusätzlich Zustandsübergänge und Fehlerfälle verlässlich sein: Start, Stopp, Neustart, Absturz, Sleep/Wake und die Uhr des Gasts.
+The VM smoke test verifies successful startup and the core path. Day-to-day operation additionally requires reliable state transitions and failure handling: start, stop, restart, crashes, sleep/wake, and the guest clock.
 
-## Ziel
+## Goal
 
-Die Docker-VM verhält sich bei wiederholten und unterbrochenen Lifecycle-Operationen vorhersehbar, ohne doppelte VMs, veraltete Sperren oder unbemerkt verlorene Zustände.
+The Docker VM behaves predictably during repeated and interrupted lifecycle operations, without duplicate VMs, stale locks, or unnoticed state loss.
 
-## Vorläufiger Scope
+## Preliminary Scope
 
-- Eindeutige Zustände und erlaubte Übergänge für Start, Stopp und Restart.
-- Idempotentes bzw. klar abgelehntes Verhalten bei doppelten oder konkurrierenden Befehlen.
-- Recovery nach App-Absturz, VM-Absturz, stale PID-/Lock-Dateien und verwaisten Sockets.
-- Kontrollierter Stopp mit Timeout und nachvollziehbarem erzwungenem Stopp.
-- Sleep/Wake des Macs einschließlich Uhrzeitabgleich und Wiederherstellung der Docker-Bereitschaft.
-- Konsistenz zwischen VM-Zustand, Docker-Socket, Context und UI.
-- Diagnose der jeweiligen Zustandsübergänge ohne sensible Daten.
+- Well-defined states and permitted transitions for start, stop, and restart.
+- Idempotent or clearly rejected behavior for duplicate or concurrent commands.
+- Recovery after app crashes, VM crashes, stale PID/lock files, and orphaned sockets.
+- Controlled shutdown with a timeout and traceable forced shutdown.
+- Mac sleep/wake, including clock synchronization and restoration of Docker readiness.
+- Consistency between VM state, Docker socket, context, and UI.
+- Diagnostics for state transitions without sensitive data.
 
-## Abgrenzung
+## Out of Scope
 
-- Der reproduzierbare Happy-Path-Aufbau gehört zu `vm-smoke-test-harness`.
-- Datenmigrationen und Rollback von Disk-Metadaten gehören zu `data-safety-and-upgrades`.
-- Compose-, Netzwerk- und Bind-Mount-Verhalten erhalten eigene Specs.
+- The reproducible happy-path setup belongs to `vm-smoke-test-harness`.
+- Data migrations and rollback of disk metadata belong to `data-safety-and-upgrades`.
+- Compose, network, and bind mount behavior will get their own specs.
 
-## Zu klärende Fragen
+## Open Questions
 
-- Welche Zustände sind für UI und Automatisierung öffentlich sichtbar?
-- Wann darf ein Neustart automatisch erfolgen und wann ist eine Benutzerentscheidung nötig?
-- Wie wird ein absichtlich herbeigeführter Crash reproduzierbar getestet?
-- Welche Sleep/Wake-Fälle lassen sich auf einem self-hosted Runner zuverlässig automatisieren?
+- Which states are publicly visible to the UI and automation?
+- When may a restart happen automatically, and when is a user decision required?
+- How can an intentionally induced crash be tested reproducibly?
+- Which sleep/wake cases can be automated reliably on a self-hosted runner?
 
-## Nächster Schritt
+## Next Step
 
-Bestehende `VMController`-, Supervisor-, Lock-, Clock-Sync- und App-Termination-Pfade analysieren und daraus Anforderungen mit Failure-Injection-Szenarien ableiten.
+Analyze the existing `VMController`, supervisor, lock, clock sync, and app termination paths, then derive requirements with failure-injection scenarios.

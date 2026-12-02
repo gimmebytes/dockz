@@ -1,38 +1,38 @@
 # Requirements: Network and Port Forwarding
 
-> **Status: Stub — Reihenfolge 6.** Dieser Stub hält Ziel und Scope fest. Vor einer Implementierung werden messbare Akzeptanzkriterien sowie `design.md` und `tasks.md` ergänzt.
+> **Status: Stub — order 6.** This stub captures the goal and scope. Measurable acceptance criteria plus `design.md` and `tasks.md` will be added before implementation.
 
-## Kontext
+## Context
 
-Veröffentlichte Container-Ports müssen auf dem Mac erreichbar sein, ohne die Netzwerkumgebung des Benutzers unnötig zu verändern. VPNs, belegte Ports, unterschiedliche IP-Familien und DNS können das Verhalten deutlich beeinflussen.
+Published container ports must be reachable on the Mac without unnecessarily changing the user's network environment. VPNs, occupied ports, different IP families, and DNS can significantly affect this behavior.
 
-## Ziel
+## Goal
 
-TCP-/UDP-Weiterleitung, Adressbindung, Portkonflikte und Namensauflösung haben ein dokumentiertes, getestetes Verhalten einschließlich verständlicher Fehlerfälle.
+TCP/UDP forwarding, address binding, port conflicts, and name resolution have documented, tested behavior, including understandable failure cases.
 
-## Vorläufiger Scope
+## Preliminary Scope
 
-- TCP- und UDP-Port-Weiterleitung für veröffentlichte Container-Ports.
-- IPv4- und IPv6-Erwartungen für `localhost`, explizite Loopback-Adressen und Wildcard-Bindungen.
-- Belegte Host-Ports, privilegiert wirkende Ports und Konflikte mit anderen Anwendungen.
-- Dynamische Aktualisierung bei Container-Start, -Stopp und VM-Neustart.
-- Verhalten bei VPNs, wechselnden Netzwerken und Sleep/Wake.
-- DNS-Auflösung aus Containern und Zugriff auf Host-Dienste, soweit unterstützt.
-- Aufräumen verwaister Listener und nachvollziehbare Diagnose bei Bind-Fehlern.
+- TCP and UDP port forwarding for published container ports.
+- IPv4 and IPv6 expectations for `localhost`, explicit loopback addresses, and wildcard bindings.
+- Occupied host ports, privileged-looking ports, and conflicts with other applications.
+- Dynamic updates on container start, stop, and VM restart.
+- Behavior with VPNs, changing networks, and sleep/wake.
+- DNS resolution from containers and access to host services where supported.
+- Cleanup of orphaned listeners and actionable diagnostics for bind failures.
 
-## Abgrenzung
+## Out of Scope
 
-- Der einfache TCP-Loopback-Nachweis gehört zu `vm-smoke-test-harness`.
-- Vollständige Netzwerk-Kompatibilität mit Docker Desktop oder allen VPN-Produkten ist nicht Ziel dieses Stubs.
-- Reine VM-Zustandsübergänge gehören zu `vm-lifecycle-recovery`.
+- The simple TCP loopback verification belongs to `vm-smoke-test-harness`.
+- Full network compatibility with Docker Desktop or all VPN products is not a goal of this stub.
+- Pure VM state transitions belong to `vm-lifecycle-recovery`.
 
-## Zu klärende Fragen
+## Open Questions
 
-- Welche IPv6-Semantik soll tatsächlich unterstützt werden und welche Abbildung ist beabsichtigt?
-- Welche VPN-Konfigurationen sind reproduzierbar testbar?
-- Wie werden Portkonflikte in UI und Logs gemeldet?
-- Welche Host-Namensauflösung wird offiziell unterstützt?
+- Which IPv6 semantics should actually be supported, and which mapping is intended?
+- Which VPN configurations are reproducibly testable?
+- How are port conflicts reported in the UI and logs?
+- Which host name resolution is officially supported?
 
-## Nächster Schritt
+## Next Step
 
-Bestehende `PortForwarder`-, Docker-API- und Gastnetzwerk-Pfade analysieren und eine Matrix aus Protokoll, Adresse, Portzustand und Netzwerkumgebung erstellen.
+Analyze the existing `PortForwarder`, Docker API, and guest networking paths and create a matrix of protocol, address, port state, and network environment.

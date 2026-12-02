@@ -1,40 +1,40 @@
 # Requirements: Signed Distribution and Updates
 
-> **Status: Stub — später.** Diese Spec wird bewusst nach den Betriebs- und Test-Specs ausgearbeitet. Vor einer Implementierung werden messbare Akzeptanzkriterien sowie `design.md` und `tasks.md` ergänzt.
+> **Status: Stub — later.** This spec will deliberately be elaborated after the operational and test specs. Measurable acceptance criteria plus `design.md` and `tasks.md` will be added before implementation.
 
-## Kontext
+## Context
 
-Für eine verlässliche Verteilung außerhalb lokaler Entwicklungsbuilds müssen App-Signatur, Hardened Runtime, Notarisierung und Update-Integrität zusammenspielen. Fehler in diesem Bereich können Installation oder Updates für alle Benutzer blockieren.
+For reliable distribution beyond local development builds, app signing, hardened runtime, notarization, and update integrity must work together. Failures in this area can block installation or updates for all users.
 
-## Ziel
+## Goal
 
-Release-Artefakte sind nachvollziehbar mit Developer ID signiert, notarisiert und manipulationsgeschützt aktualisierbar; der Release-Prozess bleibt reproduzierbar und überprüfbar.
+Release artifacts are reproducibly signed with Developer ID, notarized, and protected against tampering during updates; the release process remains reproducible and auditable.
 
-## Vorläufiger Scope
+## Preliminary Scope
 
-- Developer-ID-Signatur für App und eingebettete ausführbare Komponenten.
-- Hardened Runtime und minimale, dokumentierte Entitlements.
-- Notarisierung, Stapling und Verifikation des finalen DMG-/App-Artefakts.
-- Trennung von Release-, Signing- und Veröffentlichungsschritten.
-- Integritätsprüfung und Vertrauensmodell für Updates.
-- Verhalten bei fehlgeschlagenem Download, ungültiger Signatur und unterbrochenem Update.
-- Rollback- bzw. Wiederherstellungsstrategie für fehlerhafte Releases.
-- Dokumentation für Zertifikatsrotation und Verlust von Signing-Credentials.
-- Zusammenspiel mit dem Homebrew-Cask, ohne lokale Entwicklungsbuilds zu beeinträchtigen.
+- Developer ID signing for the app and embedded executable components.
+- Hardened runtime and minimal, documented entitlements.
+- Notarization, stapling, and verification of the final DMG/app artifact.
+- Separation of release, signing, and publishing steps.
+- Integrity verification and a trust model for updates.
+- Behavior on failed download, invalid signature, and interrupted update.
+- Rollback or recovery strategy for faulty releases.
+- Documentation for certificate rotation and loss of signing credentials.
+- Interaction with the Homebrew cask without affecting local development builds.
 
-## Abgrenzung
+## Out of Scope
 
-- Diese Spec ändert nichts am aktuellen Entwicklungs- und Ad-hoc-Signing-Pfad, solange sie nicht ausgearbeitet ist.
-- Datenmigrationen gehören zu `data-safety-and-upgrades`.
-- Smoke- und E2E-Testinfrastruktur gehört zu den jeweiligen Test-Specs.
+- This spec does not change the current development and ad-hoc signing path until it is elaborated.
+- Data migrations belong to `data-safety-and-upgrades`.
+- Smoke and E2E test infrastructure belongs to the respective test specs.
 
-## Zu klärende Fragen
+## Open Questions
 
-- Welcher Update-Mechanismus wird langfristig unterstützt?
-- Welche Artefakte müssen einzeln signiert oder verifiziert werden?
-- Wie werden Notarisierungsfehler und Apple-Dienst-Ausfälle behandelt?
-- Welche Release-Nachweise werden dauerhaft aufbewahrt?
+- Which update mechanism is supported long term?
+- Which artifacts must be signed or verified individually?
+- How are notarization failures and Apple service outages handled?
+- Which release evidence is retained permanently?
 
-## Nächster Schritt
+## Next Step
 
-Bestehenden Release-Workflow, Build-Skript, Entitlements und Cask-Prozess prüfen und daraus eine signierte, überprüfbare Release-Kette mit Failure- und Recovery-Fällen spezifizieren.
+Review the existing release workflow, build script, entitlements, and cask process, then specify a signed, verifiable release chain with failure and recovery cases.

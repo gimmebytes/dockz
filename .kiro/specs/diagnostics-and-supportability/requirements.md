@@ -1,40 +1,39 @@
 # Requirements: Diagnostics and Supportability
 
-> **Status: Stub — Reihenfolge 7.** Dieser Stub hält Ziel und Scope fest. Vor einer Implementierung werden messbare Akzeptanzkriterien sowie `design.md` und `tasks.md` ergänzt.
+> **Status: Stub — order 7.** This stub captures the goal and scope. Measurable acceptance criteria plus `design.md` and `tasks.md` will be added before implementation.
 
-## Kontext
+## Context
 
-VM-, Docker- und Netzwerkfehler sind ohne brauchbare Diagnosen schwer zu unterstützen. Gleichzeitig können Logs und Support-Exporte Pfade, Tokens, Registry-Daten oder andere private Informationen enthalten.
+VM, Docker, and network failures are difficult to support without useful diagnostics. At the same time, logs and support exports may contain paths, tokens, registry data, or other private information.
 
-## Ziel
+## Goal
 
-DockZ stellt begrenzte, verständliche Diagnosedaten bereit und erzeugt einen redaktierbaren Support-Export, dessen Inhalt der Benutzer vor der Weitergabe prüfen kann.
+DockZ provides bounded, understandable diagnostic data and generates a redactable support export whose contents the user can review before sharing.
 
-## Vorläufiger Scope
+## Preliminary Scope
 
-- Rotierende und größenbegrenzte Host-, Konsolen-, Builder- und Testlogs.
+- Rotating, size-limited host, console, builder, and test logs.
+- Consistent retention across app restarts and VM boots.
+- Understandable errors with step, cause, next useful action, and log reference.
+- Support export with a manifest of included files and redacted contents.
+- Redaction for tokens, passwords, authorization headers, URL userinfo, and known secret fields.
+- Preview or documented review before sharing.
+- No automatic transmission of diagnostic data.
+- Diagnostics for failed smoke and E2E runs.
 
-- Konsistente Aufbewahrung über App-Neustarts und VM-Boots hinweg.
-- Verständliche Fehler mit Schritt, Ursache, nächstem sinnvollen Handlungshinweis und Log-Verweis.
-- Support-Export mit Manifest der enthaltenen Dateien und redaktierten Inhalten.
-- Redaction für Tokens, Passwörter, Authorization-Header, URL-Userinfo und bekannte Secret-Felder.
-- Vorschau bzw. dokumentierte Prüfung vor dem Teilen.
-- Keine automatische Übertragung von Diagnosedaten.
-- Diagnoseinformationen für fehlgeschlagene Smoke- und E2E-Läufe.
+## Out of Scope
 
-## Abgrenzung
+- Domain-specific recovery measures belong to the respective lifecycle, data, and network specs.
+- Automatic telemetry or an upload service is not a goal of this stub.
+- Notarization and distribution belong to `signed-distribution-and-updates`.
 
-- Fachliche Recovery-Maßnahmen gehören zu den jeweiligen Lifecycle-, Daten- und Netzwerk-Specs.
-- Automatische Telemetrie oder ein Upload-Dienst sind nicht Ziel dieses Stubs.
-- Notarisierung und Verteilung gehören zu `signed-distribution-and-updates`.
+## Open Questions
 
-## Zu klärende Fragen
+- Which logs and metadata are actually needed for the most common support cases?
+- Which retention limits are sensible?
+- How is redaction tested without placing real secrets in fixtures?
+- Which export format is easiest for users and maintainers to review?
 
-- Welche Logs und Metadaten sind für die häufigsten Supportfälle tatsächlich nötig?
-- Welche Aufbewahrungsgrenzen sind sinnvoll?
-- Wie wird Redaction getestet, ohne echte Secrets in Fixtures abzulegen?
-- Welches Exportformat ist für Benutzer und Maintainer am einfachsten prüfbar?
+## Next Step
 
-## Nächster Schritt
-
-Bestehende Log-Quellen, Rotationsmechanismen und Fehlerdarstellungen inventarisieren; danach ein datenschutzfreundliches Support-Bundle und eine Redaction-Teststrategie entwerfen.
+Inventory existing log sources, rotation mechanisms, and error presentation; then design a privacy-friendly support bundle and a redaction test strategy.

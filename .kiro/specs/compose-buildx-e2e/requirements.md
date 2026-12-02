@@ -1,39 +1,39 @@
 # Requirements: Compose & Buildx E2E
 
-> **Status: Stub — Reihenfolge 4.** Dieser Stub hält Ziel und Scope fest. Vor einer Implementierung werden messbare Akzeptanzkriterien sowie `design.md` und `tasks.md` ergänzt.
+> **Status: Stub — order 4.** This stub captures the goal and scope. Measurable acceptance criteria plus `design.md` and `tasks.md` will be added before implementation.
 
-## Kontext
+## Context
 
-Neben einzelnen Containern sind Docker Compose und Image-Builds zentrale Workflows. Sie kombinieren Netzwerke, Volumes, Bind Mounts, Umgebungsvariablen, Build-Kontexte und Port-Weiterleitung und können deshalb Fehler zeigen, die der einfache Smoke-Test nicht abdeckt.
+In addition to individual containers, Docker Compose and image builds are core workflows. They combine networks, volumes, bind mounts, environment variables, build contexts, and port forwarding, so they can reveal failures that the simple smoke test does not cover.
 
-## Ziel
+## Goal
 
-Die wichtigsten Compose- und Build-Workflows werden automatisiert gegen die echte DockZ-VM geprüft und liefern bei Fehlern verwertbare Diagnosen.
+The most important Compose and build workflows are automatically tested against the real DockZ VM and provide actionable diagnostics on failure.
 
-## Vorläufiger Scope
+## Preliminary Scope
 
-- Bereitstellung und Version der verwalteten Compose-CLI prüfen.
-- `docker compose up`, Status, Logs, `down` und erneuter Start mit einem kleinen Mehr-Service-Projekt.
-- Service-zu-Service-Kommunikation, veröffentlichte Ports, Volumes und Bind Mounts.
-- Umgebungsvariablen und `.env`-Dateien ohne Protokollierung ihrer Werte.
-- `docker build` mit kleinem, versioniertem Build-Kontext und reproduzierbarem Ergebnis.
-- Buildx-Verfügbarkeit, Builder-Auswahl und `docker buildx build` für die unterstützte Zielplattform.
-- Build-Cache-Verhalten und Cleanup ausschließlich testbezogener Ressourcen.
-- Verständliche Trennung von Produktfehlern, Registry-/Netzwerkfehlern und fehlenden CLI-Plugins.
+- Verify the availability and version of the managed Compose CLI.
+- `docker compose up`, status, logs, `down`, and restart using a small multi-service project.
+- Service-to-service communication, published ports, volumes, and bind mounts.
+- Environment variables and `.env` files without logging their values.
+- `docker build` with a small, versioned build context and a reproducible result.
+- Buildx availability, builder selection, and `docker buildx build` for the supported target platform.
+- Build cache behavior and cleanup of test-owned resources only.
+- Clear distinction between product failures, registry/network failures, and missing CLI plugins.
 
-## Abgrenzung
+## Out of Scope
 
-- Der einzelne Container-, Bind- und Port-Happy-Path gehört zu `vm-smoke-test-harness`.
-- Tiefe Bind-Mount-Semantik gehört zu `bind-mount-semantics`.
-- Vollständige Docker-Kompatibilität und nicht unterstützte Buildx-Treiber sind nicht Ziel dieses Stubs.
+- The individual container, bind, and port happy path belongs to `vm-smoke-test-harness`.
+- Deep bind mount semantics belong to `bind-mount-semantics`.
+- Full Docker compatibility and unsupported Buildx drivers are not goals of this stub.
 
-## Zu klärende Fragen
+## Open Questions
 
-- Welche Compose- und Buildx-Versionen werden unterstützt bzw. mit ausgeliefert?
-- Welche Buildx-Treiber funktionieren mit der DockZ-VM und welcher ist der Standard?
-- Welche Registry darf für reproduzierbare Tests verwendet werden?
-- Welche Teile laufen lokal und welche auf dem self-hosted VM-Runner?
+- Which Compose and Buildx versions are supported or shipped?
+- Which Buildx drivers work with the DockZ VM, and which one is the default?
+- Which registry may be used for reproducible tests?
+- Which parts run locally and which run on the self-hosted VM runner?
 
-## Nächster Schritt
+## Next Step
 
-Vorhandene Compose-Plugin-Installation und Docker-CLI-Auflösung prüfen, einen minimalen Compose-/Build-Fixture-Satz definieren und die Wiederverwendung des Smoke-Harness-Fundaments festlegen.
+Review the existing Compose plugin installation and Docker CLI resolution, define a minimal set of Compose/build fixtures, and determine how the smoke harness foundation will be reused.

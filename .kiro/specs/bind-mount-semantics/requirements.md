@@ -1,39 +1,39 @@
 # Requirements: Bind Mount Semantics
 
-> **Status: Stub — Reihenfolge 5.** Dieser Stub hält Ziel und Scope fest. Vor einer Implementierung werden messbare Akzeptanzkriterien sowie `design.md` und `tasks.md` ergänzt.
+> **Status: Stub — order 5.** This stub captures the goal and scope. Measurable acceptance criteria plus `design.md` and `tasks.md` will be added before implementation.
 
-## Kontext
+## Context
 
-Entwickler erwarten, dass Quellcode aus dem macOS-Home-Verzeichnis im Container zuverlässig lesbar und beschreibbar ist. Editoren und Build-Tools verwenden dabei unterschiedliche Schreibmuster, unter anderem direktes Schreiben, Truncate und atomares Speichern über temporäre Dateien plus Rename.
+Developers expect source code from the macOS home directory to be reliably readable and writable inside the container. Editors and build tools use different write patterns, including direct writes, truncation, and atomic saves through temporary files plus rename.
 
-## Ziel
+## Goal
 
-Die unterstützten Bind-Mount-Semantiken sind dokumentiert und für die wichtigsten Editor-, Datei-Event- und Hot-Reload-Workflows verlässlich.
+The supported bind mount semantics are documented and reliable for the most important editor, file event, and hot reload workflows.
 
-## Vorläufiger Scope
+## Preliminary Scope
 
-- Atomare Editor-Saves über Temp-Datei und Rename.
-- Direktes Schreiben, Truncate, Append und Ersetzen bestehender Dateien.
-- Datei-Events in beiden Richtungen und deren zeitliches Verhalten.
-- Ownership, Gruppen, Modi und Verhalten bei `chmod`/`chown`.
-- Neue, gelöschte, umbenannte und verschachtelt angelegte Dateien.
-- Symlinks und deren Auflösung innerhalb bzw. außerhalb des Shares.
-- Hot Reload eines Beispiel-Workflows mit nachvollziehbaren Grenzen.
-- Gleichzeitige Zugriffe und Konfliktverhalten, soweit reproduzierbar testbar.
+- Atomic editor saves through a temporary file and rename.
+- Direct writes, truncation, append, and replacement of existing files.
+- File events in both directions and their timing behavior.
+- Ownership, groups, modes, and the behavior of `chmod`/`chown`.
+- New, deleted, renamed, and nested files.
+- Symlinks and their resolution inside and outside the share.
+- Hot reload of a sample workflow with documented limitations.
+- Concurrent access and conflict behavior where reproducibly testable.
 
-## Abgrenzung
+## Out of Scope
 
-- Der einfache Bind-Mount-Nachweis in beide Richtungen gehört zu `vm-smoke-test-harness`.
-- Vollständige macOS-Dateisystem-Emulation ist nicht Ziel dieses Stubs.
-- Netzwerk- und Portfragen gehören zu `network-and-port-forwarding`.
+- The simple bidirectional bind mount verification belongs to `vm-smoke-test-harness`.
+- Full macOS filesystem emulation is not a goal of this stub.
+- Network and port questions belong to `network-and-port-forwarding`.
 
-## Zu klärende Fragen
+## Open Questions
 
-- Welche Editoren und Hot-Reload-Tools definieren die unterstützten Referenzfälle?
-- Welche Ownership-Abbildung wird zwischen macOS-Benutzer und Linux-Container erwartet?
-- Welche Event-Latenzen und welche Event-Verluste sind akzeptabel?
-- Welche Fälle sind auf der aktuellen Share-Technologie grundsätzlich nicht abbildbar?
+- Which editors and hot reload tools define the supported reference cases?
+- What ownership mapping is expected between the macOS user and the Linux container?
+- Which event latencies and event losses are acceptable?
+- Which cases are fundamentally impossible with the current share technology?
 
-## Nächster Schritt
+## Next Step
 
-Aktuelle Home-Share-/fstab-/Guest-Setup-Pfade analysieren, reproduzierbare Dateisystem-Fixtures erstellen und unterstützte von bewusst nicht unterstützten Semantiken trennen.
+Analyze the current home share, fstab, and guest setup paths, create reproducible filesystem fixtures, and separate supported semantics from intentionally unsupported ones.

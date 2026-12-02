@@ -1,90 +1,90 @@
 # Requirements: VM Smoke Test Harness
 
-## Kontext
+## Context
 
-DockZ besitzt bereits Unit-Tests für reine Geschäftslogik und eine CI, die die App baut. Die zentrale Funktion – eine echte Linux-VM mit `dockerd` zu starten und darüber Container auszuführen – wird dabei nicht automatisiert geprüft.
+DockZ already has unit tests for pure business logic and a CI workflow that builds the app. The core functionality—starting a real Linux VM with `dockerd` and running containers through it—is not currently covered by automated tests.
 
-Diese Spec schafft einen reproduzierbaren, isolierten Smoke-Test für genau diesen Kernpfad. Er ist die Voraussetzung dafür, spätere Härtungsänderungen sicher und in kleinen PRs vorzunehmen.
+This spec creates a reproducible, isolated smoke test for exactly that core path. It is a prerequisite for making later hardening changes safely and in small PRs.
 
-## Ziel
+## Goal
 
-Ein Entwickler kann mit einem dokumentierten Befehl einen Release-Build von DockZ starten, eine isolierte Docker-VM hochfahren, wenige kritische Docker-Workflows prüfen und die Umgebung wieder vollständig aufräumen.
+A developer can use a documented command to start a release build of DockZ, boot an isolated Docker VM, verify a small number of critical Docker workflows, and completely clean up the environment afterwards.
 
-## Nicht-Ziele
+## Non-Goals
 
-- Kein Ersatz für die vollständige Docker-Kompatibilitätsmatrix.
-- Keine Tests für Sleep/Wake, Upgrades, Kubernetes oder Linux-Machines; diese erhalten eigene Specs.
-- Keine Signierung, Notarisierung oder Veröffentlichung von Artefakten.
-- Keine Performance-Benchmarks.
-- Keine Änderung am produktiven Verhalten von DockZ, sofern sie nicht für die Isolation des Tests zwingend erforderlich ist.
+- No replacement for the full Docker compatibility matrix.
+- No tests for sleep/wake, upgrades, Kubernetes, or Linux machines; these will get their own specs.
+- No signing, notarization, or publishing of artifacts.
+- No performance benchmarks.
+- No change to DockZ's production behavior unless strictly required for test isolation.
 
-## Anforderungen
+## Requirements
 
-### R1: Reproduzierbarer Einstieg
+### R1: Reproducible Entry Point
 
-**User Story:** Als Maintainer möchte ich den Smoke-Test mit einem dokumentierten Befehl ausführen, damit ich ihn lokal und in CI gleich verwenden kann.
+**User Story:** As a maintainer, I want to run the smoke test with a documented command so that I can use it identically locally and in CI.
 
-Akzeptanzkriterien:
+Acceptance Criteria:
 
-- Der Einstiegspunkt prüft vor dem Start, ob macOS 15 oder neuer und Apple Silicon vorhanden sind.
-- Der Einstiegspunkt prüft die benötigten Werkzeuge und meldet fehlende Voraussetzungen verständlich.
-- Der Test kann einen vorhandenen Release-Build verwenden oder diesen über den dokumentierten Build-Prozess erzeugen.
-- Der gesamte Lauf endet mit Exit-Code 0 bei Erfolg und einem von 0 verschiedenen Exit-Code bei einem Fehler.
-- Jeder Prüfschritt hat ein explizites Timeout; ein hängender Schritt beendet den Lauf mit einer eindeutigen Fehlermeldung.
+- The entry point checks before starting that macOS 15 or later and Apple Silicon are available.
+- The entry point checks for required tools and reports missing prerequisites clearly.
+- The test can use an existing release build or create one through the documented build process.
+- The overall run exits with code 0 on success and a non-zero exit code on failure.
+- Every verification step has an explicit timeout; a hanging step terminates the run with a clear error message.
 
-### R2: Vollständige Isolation
+### R2: Complete Isolation
 
-**User Story:** Als Entwickler möchte ich den Smoke-Test ausführen, ohne meine eigene DockZ-Installation, Docker-Konfiguration oder laufenden Container zu verändern.
+**User Story:** As a developer, I want to run the smoke test without changing my own DockZ installation, Docker configuration, or running containers.
 
-Akzeptanzkriterien:
+Acceptance Criteria:
 
-- Der Test verwendet ein neu angelegtes, temporäres Datenverzeichnis und den vorhandenen Mechanismus zur Wahl des DockZ-Storage-Roots.
-- Der Docker-CLI-Kontext und die Docker-Konfiguration des Tests liegen in einem eigenen temporären `DOCKER_CONFIG`.
-- Der Test liest und schreibt nicht in das Standardverzeichnis `~/.dockz`.
-- Der Test verändert weder den aktuellen Docker-Context des Benutzers noch dessen vorhandene Docker-Contexts.
-- Eine bereits laufende DockZ-Instanz wird weder beendet noch wiederverwendet; der Test bricht in diesem Fall kontrolliert ab oder verwendet eine nachweislich getrennte Instanz.
-- Der Test löscht ausschließlich Ressourcen, die er selbst erzeugt hat.
+- The test uses a newly created temporary data directory and the existing mechanism for selecting the DockZ storage root.
+- The test's Docker CLI context and Docker configuration reside in a dedicated temporary `DOCKER_CONFIG`.
+- The test does not read from or write to the default `~/.dockz` directory.
+- The test changes neither the user's current Docker context nor any of their existing Docker contexts.
+- An already running DockZ instance is neither terminated nor reused; in this case, the test aborts in a controlled manner or uses a demonstrably separate instance.
+- The test deletes only resources that it created itself.
 
-### R3: VM- und Docker-Kernpfad
+### R3: VM and Docker Core Path
 
-**User Story:** Als Maintainer möchte ich den tatsächlich ausgelieferten VM- und Docker-Pfad prüfen, damit ein erfolgreicher Test mehr aussagt als die Unit-Tests.
+**User Story:** As a maintainer, I want to verify the actually shipped VM and Docker path so that a successful test provides more assurance than the unit tests.
 
-Akzeptanzkriterien:
+Acceptance Criteria:
 
-- Der Test startet die gebaute DockZ-App und wartet, bis die VM und der Docker-Socket betriebsbereit sind.
-- Der Test führt über den isolierten Docker-Context mindestens `docker version` und `docker info` erfolgreich aus.
-- Der Test startet einen Container aus einem versionierten, nicht mit `latest` referenzierten Image und prüft dessen Ausgabe sowie Exit-Code.
-- Der Test prüft einen Bind Mount mit einer temporären Datei in beide Richtungen.
-- Der Test veröffentlicht einen TCP-Port eines Containers und prüft dessen Erreichbarkeit über die dokumentierte Loopback-Adresse.
-- Der Test stoppt und entfernt die erzeugten Container, Netzwerke und Volumes.
+- The test starts the built DockZ app and waits until the VM and Docker socket are operational.
+- The test successfully runs at least `docker version` and `docker info` through the isolated Docker context.
+- The test starts a container from a versioned image that is not referenced as `latest` and verifies its output and exit code.
+- The test verifies a bind mount with a temporary file in both directions.
+- The test publishes a container's TCP port and verifies that it is reachable through the documented loopback address.
+- The test stops and removes the containers, networks, and volumes it created.
 
-### R4: Verlässliches Aufräumen und Diagnose
+### R4: Reliable Cleanup and Diagnostics
 
-**User Story:** Als Maintainer möchte ich bei einem Fehlschlag genug Informationen zur Ursachensuche erhalten, ohne dass Testreste den nächsten Lauf beeinflussen.
+**User Story:** As a maintainer, I want enough information to investigate a failure without test residue affecting the next run.
 
-Akzeptanzkriterien:
+Acceptance Criteria:
 
-- Das Aufräumen läuft auch bei Fehlern und bei manueller Unterbrechung, soweit das Betriebssystem dies zulässt.
-- Ein erfolgreicher Lauf hinterlässt keine Test-VM, Container, Volumes, Kontexte oder temporären Daten.
-- Ein fehlgeschlagener Lauf bewahrt die relevanten Logs und den Namen des fehlgeschlagenen Schritts auf.
-- Die Ausgabe nennt mindestens den aktuellen Schritt, dessen Ergebnis und den Ort der Diagnoseinformationen.
-- Zugangsdaten, Tokens und Inhalte aus der Docker-Konfiguration werden nicht in Logs übernommen.
+- Cleanup runs on failures and manual interruption as far as the operating system permits.
+- A successful run leaves no test VM, containers, volumes, contexts, or temporary data behind.
+- A failed run preserves the relevant logs and the name of the failed step.
+- The output identifies at least the current step, its result, and the location of diagnostic information.
+- Credentials, tokens, and contents from the Docker configuration are not included in logs.
 
-### R5: Wiederholbarkeit und CI-Eignung
+### R5: Repeatability and CI Suitability
 
-**User Story:** Als Reviewer möchte ich den Smoke-Test als verlässliches Qualitätsgate verwenden, damit spätere Änderungen den Docker-Kernpfad nicht unbemerkt beschädigen.
+**User Story:** As a reviewer, I want to use the smoke test as a reliable quality gate so that later changes do not silently break the Docker core path.
 
-Akzeptanzkriterien:
+Acceptance Criteria:
 
-- Zwei aufeinanderfolgende Läufe auf demselben Rechner sind unabhängig voneinander und liefern dasselbe Ergebnis.
-- Der Test ist für einen self-hosted macOS-15-Arm64-Runner dokumentiert; ein GitHub-hosted Runner wird nur verwendet, wenn die benötigte Virtualization.framework-Funktionalität dort nachweislich verfügbar ist.
-- Die bestehende CI für Build und Unit-Tests bleibt unverändert lauffähig.
-- Die Dokumentation beschreibt Voraussetzungen, Aufruf, Timeouts, Log-Orte und bekannte Grenzen.
-- Ein Fehlschlag des Smoke-Tests ist von einem Fehler der Testumgebung unterscheidbar.
+- Two consecutive runs on the same machine are independent of each other and produce the same result.
+- The test is documented for a self-hosted macOS 15 ARM64 runner; a GitHub-hosted runner is used only if the required Virtualization.framework functionality is demonstrably available there.
+- The existing CI for builds and unit tests remains operational without changes.
+- The documentation describes prerequisites, invocation, timeouts, log locations, and known limitations.
+- A smoke test failure is distinguishable from a test environment failure.
 
-## Abnahmekriterien für die gesamte Spec
+## Acceptance Criteria for the Entire Spec
 
-- Der Smoke-Test läuft zweimal hintereinander erfolgreich auf einem unterstützten Mac.
-- Vor und nach dem Lauf sind das Standard-Datenverzeichnis von DockZ und der aktive Docker-Context des Benutzers unverändert.
-- Ein absichtlich herbeigeführter Fehler in einem Prüfschritt erzeugt einen von 0 verschiedenen Exit-Code und erhält die zugehörigen Logs.
-- Der Testumfang und die bewusst ausgelassenen Prüfungen sind dokumentiert.
+- The smoke test runs successfully twice in a row on a supported Mac.
+- The DockZ default data directory and the user's active Docker context are unchanged before and after the run.
+- An intentionally induced failure in a verification step produces a non-zero exit code and preserves the associated logs.
+- The test scope and the checks intentionally omitted are documented.

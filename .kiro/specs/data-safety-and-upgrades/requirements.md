@@ -1,39 +1,39 @@
 # Requirements: Data Safety and Upgrades
 
-> **Status: Stub — Reihenfolge 3.** Dieser Stub hält Ziel und Scope fest. Vor einer Implementierung werden messbare Akzeptanzkriterien sowie `design.md` und `tasks.md` ergänzt.
+> **Status: Stub — order 3.** This stub captures the goal and scope. Measurable acceptance criteria plus `design.md` and `tasks.md` will be added before implementation.
 
-## Kontext
+## Context
 
-DockZ verwaltet mit `disk.img`, EFI-Daten, Machine-Identifier und Konfigurationsdateien persistente Benutzerdaten. Änderungen an diesem Format oder an Upgrade-Pfaden dürfen bestehende Container, Images und Volumes nicht still beschädigen.
+DockZ manages persistent user data through `disk.img`, EFI data, machine identifiers, and configuration files. Changes to this format or to upgrade paths must not silently damage existing containers, images, and volumes.
 
-## Ziel
+## Goal
 
-Datenformate und Upgrades sind versioniert, prüfbar und soweit möglich atomar. Fehler führen zu einem eindeutigen Zustand mit dokumentierter Wiederherstellungs- oder Rollback-Möglichkeit.
+Data formats and upgrades are versioned, verifiable, and atomic where possible. Failures lead to a well-defined state with a documented recovery or rollback option.
 
-## Vorläufiger Scope
+## Preliminary Scope
 
-- Versionierte Metadaten für Disk- und Datenlayout.
-- Kompatibilitätsprüfung vor dem Start einer Migration.
-- Atomare bzw. unterbrechungssichere Migrationen mit Vorher-/Nachher-Validierung.
-- Rollback bei fehlgeschlagener Migration, ohne das Original vorzeitig zu zerstören.
-- Verhalten bei vollem Datenträger, Schreibfehlern und abgebrochenen Upgrades.
-- Upgrade-Pfade von unterstützten released Versionen auf die aktuelle Version.
-- Klare Benutzer- und Log-Meldungen ohne sensible Inhalte.
-- Backup- und Wiederherstellungsempfehlungen für nicht automatisch reparierbare Fälle.
+- Versioned metadata for the disk and data layout.
+- Compatibility checks before starting a migration.
+- Atomic or interruption-safe migrations with before/after validation.
+- Rollback on failed migration without destroying the original prematurely.
+- Behavior on a full disk, write errors, and interrupted upgrades.
+- Upgrade paths from supported released versions to the current version.
+- Clear user and log messages without sensitive content.
+- Backup and recovery recommendations for cases that cannot be repaired automatically.
 
-## Abgrenzung
+## Out of Scope
 
-- Reine VM-Prozess-Recovery gehört zu `vm-lifecycle-recovery`.
-- Signatur, Notarisierung und sichere Verteilung von App-Updates gehören zu `signed-distribution-and-updates`.
-- Diagnose-Export und allgemeine Log-Rotation gehören zu `diagnostics-and-supportability`.
+- Pure VM process recovery belongs to `vm-lifecycle-recovery`.
+- Signing, notarization, and secure distribution of app updates belong to `signed-distribution-and-updates`.
+- Diagnostic export and general log rotation belong to `diagnostics-and-supportability`.
 
-## Zu klärende Fragen
+## Open Questions
 
-- Welche released Versionen müssen als Upgrade-Quelle unterstützt werden?
-- Welche Metadaten werden neben `disk.img` versioniert?
-- Wie viel zusätzlicher Platz darf eine Migration vorübergehend benötigen?
-- Welche Fehler erlauben automatischen Rollback und welche erfordern manuelle Recovery?
+- Which released versions must be supported as upgrade sources?
+- Which metadata is versioned alongside `disk.img`?
+- How much additional space may a migration temporarily require?
+- Which failures allow automatic rollback, and which require manual recovery?
 
-## Nächster Schritt
+## Next Step
 
-Aktuelles Datenlayout, bestehende Settings-/Disk-Schreibpfade und Release-Historie erfassen; daraus ein versioniertes Zustandsmodell und testbare Upgrade-Fixtures ableiten.
+Document the current data layout, existing settings/disk write paths, and release history; then derive a versioned state model and testable upgrade fixtures.
