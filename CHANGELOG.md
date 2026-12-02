@@ -15,6 +15,13 @@ are taken from its section here.
   Apple Silicon Macs. A `Makefile` now exposes `build`, `test`, `smoke-test`,
   `smoke-test-existing`, and `smoke-test-failure` targets.
 
+### Fixed
+- Published container ports became unreachable after the attached-output fix:
+  the long `socat -t` timeout also applied to the one-shot guest IP-report
+  agent, so the host kept waiting for EOF instead of learning the guest IP.
+  The long timeout is now limited to the Docker and shell relays; the IP and
+  poweroff agents keep the short default.
+
 ## [0.2.5] - 2026-10-12
 
 ### Fixed

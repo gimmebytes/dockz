@@ -843,11 +843,14 @@ network_volume_check() {
 }
 
 port_forward_check() {
-    local attempt response="$ARTIFACT_DIR/port-response.html"
-    docker_cmd run -d --rm --label "$RUN_LABEL" --name "$RESOURCE_PREFIX-web" \
+    local response="$ARTIFACT_DIR/port-response.html"
+    local container_name="$RESOURCE_PREFIX-web"
+    local deadline=$((SECONDS + PORT_TIMEOUT - 10))
+
+    docker_cmd run -d --rm --label "$RUN_LABEL" --name "$container_name" \
         -p "127.0.0.1:$HOST_PORT:80" "$IMAGE" >/dev/null || return 1
 
-    for ((attempt = 0; attempt < 60; attempt++)); do
+    while (( SECONDS < deadline )); do
         if curl -fsS --noproxy '*' --max-time 5 -o "$response" "http://127.0.0.1:$HOST_PORT/" 2>/dev/null; then
             if [[ -s "$response" ]] && grep -qi 'nginx' "$response"; then
                 echo "loopback HTTP check passed on 127.0.0.1:$HOST_PORT"
@@ -856,7 +859,17 @@ port_forward_check() {
         fi
         sleep 2
     done
+
     echo "loopback HTTP check did not succeed on 127.0.0.1:$HOST_PORT" >&2
+    echo "final curl attempt:" >&2
+    curl -sS --noproxy '*' --max-time 5 -o "$response" "http://127.0.0.1:$HOST_PORT/" >&2 || true
+    echo "container state and ports:" >&2
+    docker_cmd inspect --format 'state={{.State.Status}} ports={{json .NetworkSettings.Ports}}' \
+        "$container_name" >&2 || true
+    echo "docker port:" >&2
+    docker_cmd port "$container_name" >&2 || true
+    echo "container logs:" >&2
+    docker_cmd logs "$container_name" >&2 || true
     return 1
 }
 

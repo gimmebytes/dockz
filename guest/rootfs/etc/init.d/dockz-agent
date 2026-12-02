@@ -11,8 +11,13 @@ depend() {
 # The docker CLI half-closes its side of a hijacked stream right after
 # attaching (`docker run` without -i), so output arriving later was dropped:
 # `sh -c 'echo start; sleep 3; echo end'` printed only "start". Keep the other
-# direction open until it ends by itself. 2147483 s (~24 days) is the largest
-# value whose milliseconds still fit a 32-bit int in socat's poll timeout.
+# direction open until it ends by itself for the long-lived Docker and shell
+# relays. 2147483 s (~24 days) is the largest value whose milliseconds still
+# fit a 32-bit int in socat's poll timeout.
+#
+# The one-shot IP-report and poweroff agents must keep the short default: the
+# host reads the IP until EOF, so a long -t here would leave it waiting for the
+# timeout instead of learning the guest address.
 RELAY_OPTS="-t 2147483"
 
 start() {
@@ -24,11 +29,11 @@ start() {
         VSOCK-LISTEN:2375,reuseaddr,fork UNIX-CONNECT:/var/run/docker.sock
     start-stop-daemon --start --background --make-pidfile \
         --pidfile /run/dockz-ip.pid \
-        --exec /usr/bin/socat -- $RELAY_OPTS \
+        --exec /usr/bin/socat -- \
         VSOCK-LISTEN:2376,reuseaddr,fork EXEC:/usr/local/bin/dockz-print-ip
     start-stop-daemon --start --background --make-pidfile \
         --pidfile /run/dockz-power.pid \
-        --exec /usr/bin/socat -- $RELAY_OPTS \
+        --exec /usr/bin/socat -- \
         VSOCK-LISTEN:2377,reuseaddr,fork EXEC:/usr/local/bin/dockz-poweroff
     start-stop-daemon --start --background --make-pidfile \
         --pidfile /run/dockz-shell.pid \
